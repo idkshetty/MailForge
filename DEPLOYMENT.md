@@ -45,6 +45,11 @@ keys or the mail database. The backend continues running on the Raspberry Pi.
 The frontend reads the signed server address from Firebase discovery. Its public
 key must match the Pi's signing key for the backend connection to succeed.
 
+Changing ngrok addresses are supported: the Pi publishes its current address to
+Firebase every 30 seconds, and the frontend follows verified updates automatically.
+After updating the Pi discovery script or its signing key, restart
+`mailforge-discovery.service` so the running publisher loads the current files.
+
 ## Publish future changes from PowerShell
 
 From the frontend-only Git checkout, run:

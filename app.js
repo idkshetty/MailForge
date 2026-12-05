@@ -54,8 +54,21 @@ function bytesFromBase64(value) {
 }
 
 async function verifyDiscovery(record) {
-  if (!record || record.status !== 'online' || Math.abs(Date.now() - record.updated_at) > 90000) {
-    throw new Error('MailForge server is offline or its status is out of date.');
+  if (!record || typeof record !== 'object') {
+    throw new Error('No Pi status has been published. Check the discovery service on your Pi.');
+  }
+  if (record.status !== 'online') {
+    throw new Error('The Pi reports that its backend or ngrok tunnel is offline.');
+  }
+  if (!Number.isSafeInteger(record.updated_at) || record.updated_at <= 0) {
+    throw new Error('The Pi status has an invalid timestamp. Update the discovery service.');
+  }
+  const age = Date.now() - record.updated_at;
+  if (age < -90000) {
+    throw new Error('The Pi status is dated in the future. Check automatic time sync on the Pi and this computer.');
+  }
+  if (age > 90000) {
+    throw new Error('The Pi status is over 90 seconds old. Check its discovery service and automatic time sync.');
   }
   const endpoint = new URL(record.backend_url);
   if (endpoint.protocol !== 'https:' || endpoint.username || endpoint.password ||
@@ -84,7 +97,7 @@ async function verifyDiscovery(record) {
     bytesFromBase64(record.signature),
     new TextEncoder().encode(JSON.stringify(payload))
   );
-  if (!valid) throw new Error('The server discovery signature is invalid.');
+  if (!valid) throw new Error('The server signature could not be verified. Publish the discovery public key from your Pi.');
   return endpoint.origin;
 }
 
@@ -670,9 +683,9 @@ setInterval(() => {
     verifyDiscovery(discovery).then(() => {
       if (!serverState) refreshFromDiscovery(authGeneration);
       else refresh().catch(() => {});
-    }).catch(() => {
+    }).catch(error => {
       serverState = null;
-      setServerStatus('offline', 'Pi server unavailable', 'The signed server address is stale or invalid');
+      setServerStatus('offline', 'Pi server unavailable', friendlyError(error));
       setQueueControls(undefined);
     });
   }
