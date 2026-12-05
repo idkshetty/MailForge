@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101410">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="A private, self-hosted email workspace for MailForge.">
+    <title>MailForge — Email workspace</title>
+    <script src="./oauth-bridge.js"></script>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+
+    <section id="authGate" class="auth-gate">
+      <div class="auth-card">
+        <div class="brand-mark" aria-hidden="true">M</div>
+        <p class="eyebrow">YOUR PRIVATE MAIL DESK</p>
+        <h1>MailForge</h1>
+        <p class="auth-copy">A calm, focused place to prepare and send email through your own Gmail account.</p>
+        <button id="login" class="button button-primary button-wide" type="button">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path fill="#4285F4" d="M19.6 10.23c0-.68-.06-1.36-.18-2.02H10v3.83h5.38a4.61 4.61 0 0 1-2 3.03v2.48h3.24c1.9-1.75 2.98-4.32 2.98-7.32Z"/><path fill="#34A853" d="M10 20c2.7 0 4.97-.9 6.62-2.45l-3.24-2.48c-.9.6-2.04.96-3.38.96-2.6 0-4.8-1.75-5.58-4.1H1.08v2.56A10 10 0 0 0 10 20Z"/><path fill="#FBBC05" d="M4.42 11.93a6 6 0 0 1 0-3.86V5.51H1.08a10 10 0 0 0 0 8.98l3.34-2.56Z"/><path fill="#EA4335" d="M10 3.97c1.47 0 2.8.5 3.84 1.5l2.88-2.88A9.64 9.64 0 0 0 10 0a10 10 0 0 0-8.92 5.51l3.34 2.56C5.2 5.72 7.4 3.97 10 3.97Z"/></svg>
+          Continue with Google
+        </button>
+        <p id="authMessage" class="muted auth-message" role="status">Sign in with the Google account authorized for this MailForge server.</p>
+        <div class="auth-foot"><span class="status-dot"></span> Private server · authenticated access</div>
+      </div>
+      <div class="auth-aside">
+        <span class="auth-kicker">MAIL, AT YOUR PACE</span>
+        <p>Prepare thoughtfully.<br><em>Send with confidence.</em></p>
+        <span class="auth-aside-note">Your Gmail connection is managed by your MailForge server.</span>
+      </div>
+    </section>
+
+    <div id="appShell" class="app-shell" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="MailForge home">
+          <span class="brand-mark brand-mark-small" aria-hidden="true">M</span>
+          <span>MailForge</span>
+        </a>
+        <p class="nav-label">WORKSPACE</p>
+        <nav class="primary-nav" aria-label="Main navigation">
+          <button class="nav-item is-active" type="button" data-view="overview" aria-current="page">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="6" rx="1"/><rect x="11.5" y="2.5" width="6" height="6" rx="1"/><rect x="2.5" y="11.5" width="6" height="6" rx="1"/><rect x="11.5" y="11.5" width="6" height="6" rx="1"/></svg>
+            Overview
+          </button>
+          <button class="nav-item" type="button" data-view="compose">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.6 3.1 16.9 8.4M3 17l3.8-.8L17 6a2.12 2.12 0 0 0-3-3L3.8 13.2 3 17Z"/></svg>
+            Compose
+            <span class="nav-compose-dot" aria-hidden="true"></span>
+          </button>
+          <button class="nav-item" type="button" data-view="templates">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12v14H4zM7 7h6M7 10h6M7 13h3"/></svg>
+            Templates
+          </button>
+          <button class="nav-item" type="button" data-view="activity">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h3l2-5 4 10 2-5h3M17 4v3h-3"/></svg>
+            Queue & activity
+            <span id="queuedBadge" class="nav-count" hidden>0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <section class="sidebar-server" aria-label="Server connection">
+          <div class="server-heading"><span id="serverDot" class="status-dot status-dot-wait"></span><span id="serverLabel">Checking server</span></div>
+          <p id="serverDetail">Verifying signed connection</p>
+          <button id="sidebarRefresh" class="text-button" type="button">Refresh status <span aria-hidden="true">↗</span></button>
+        </section>
+        <button class="nav-item nav-settings" type="button" data-view="settings">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.3 2.8h3.4l.5 1.8 1.6.9 1.8-.5 1.7 2.9-1.3 1.4v1.8l1.3 1.4-1.7 2.9-1.8-.5-1.6.9-.5 1.8H8.3l-.5-1.8-1.6-.9-1.8.5-1.7-2.9L4 11.1V9.3L2.7 7.9l1.7-2.9 1.8.5 1.6-.9.5-1.8Z"/><circle cx="10" cy="10.2" r="2.2"/></svg>
+          Settings
+        </button>
+        <div class="sidebar-user">
+          <span id="userAvatar" class="avatar">M</span>
+          <span class="user-copy"><strong id="userName">MailForge user</strong><small id="userEmail">Signed in</small></span>
+          <button id="logout" class="icon-button" type="button" aria-label="Sign out" title="Sign out">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3H4v14h4M12 6l4 4-4 4M16 10H8"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <main id="content" class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>MailForge</span><span class="breadcrumb-divider">/</span><strong id="topViewName">Overview</strong></div>
+          <div class="topbar-actions">
+            <span id="gmailPill" class="connection-pill"><span class="status-dot status-dot-off"></span><span>Gmail not connected</span></span>
+            <button id="topRefresh" class="icon-button refresh-button" type="button" aria-label="Refresh workspace" title="Refresh workspace">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 8A6.5 6.5 0 0 0 4.6 5.7L3 7.3M3 4v3.3h3.3M3.8 12a6.5 6.5 0 0 0 11.6 2.3l1.6-1.6M17 16v-3.3h-3.3"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="view is-visible" id="view-overview" data-title="Overview">
+          <div class="page-heading">
+            <div><p class="eyebrow">YOUR WORKSPACE</p><h1 id="welcomeTitle">Good day</h1><p class="page-subtitle">A clear view of your Gmail connection and outgoing mail.</p></div>
+            <button class="button button-primary" type="button" data-go="compose"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg> Compose email</button>
+          </div>
+
+          <div class="overview-grid">
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-green"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5.5h14v9H3zM3.5 6l6.5 5 6.5-5"/></svg></div>
+              <div><p class="stat-label">Gmail account</p><p class="stat-value stat-value-small" id="overviewAccount">Not connected</p><p class="stat-foot" id="overviewAccountFoot">Connect with Google to get started</p></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-lilac"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12v14H4zM7 7h6M7 10h6M7 13h3"/></svg></div>
+              <div><p class="stat-label">Queued</p><p class="stat-value" id="overviewQueued">—</p><p class="stat-foot">Waiting for sending to be enabled</p></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon stat-icon-blue"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h3l2-5 4 10 2-5h3"/></svg></div>
+              <div><p class="stat-label">Accepted by Gmail</p><p class="stat-value" id="overviewSent">0</p><p class="stat-foot" id="overviewSentFoot">This browser's recent activity</p></div>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <article class="panel connection-panel">
+              <div class="panel-heading">
+                <div><p class="eyebrow">EMAIL PROVIDER</p><h2>Your Gmail connection</h2></div>
+                <span class="provider-logo" aria-hidden="true">G</span>
+              </div>
+              <div class="connection-body">
+                <div class="connection-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.8 12 13l9-6.2M4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11A1.5 1.5 0 0 1 4.5 5Z"/></svg></div>
+                <div class="connection-copy"><strong id="connectionAddress">No Gmail account connected</strong><span id="connectionDetail">Connect the Gmail account you want MailForge to send from.</span></div>
+                <span id="connectionState" class="state-tag state-tag-neutral">Not connected</span>
+              </div>
+              <div class="panel-footer">
+                <p><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.5c0 3.1-2.1 5.4-5 6.7-2.9-1.3-5-3.6-5-6.7V4l5-2.2Z"/><path d="m5.8 7.8 1.5 1.5 3-3"/></svg> OAuth connection · refresh token encrypted on your Pi</p>
+                <button id="connectGmail" class="button button-dark" type="button">Connect Gmail <span aria-hidden="true">↗</span></button>
+                <button id="disconnectGmail" class="text-button danger-text" type="button" hidden>Disconnect</button>
+              </div>
+            </article>
+            <article class="panel recent-panel">
+              <div class="panel-heading"><div><p class="eyebrow">LATEST</p><h2>Recent activity</h2></div><button class="text-button" type="button" data-go="activity">View all <span aria-hidden="true">→</span></button></div>
+              <div id="overviewActivity" class="activity-list"><div class="empty-state compact"><span class="empty-icon">↗</span><p>No email activity yet</p><small>Your sends will appear here.</small></div></div>
+            </article>
+          </div>
+          <div class="notice-bar"><span class="notice-icon">i</span><p><strong>Sending is paused by default.</strong> Queue a message, review it, then enable sending when you're ready. Gmail acceptance does not guarantee inbox delivery.</p></div>
+        </section>
+
+        <section class="view" id="view-compose" data-title="Compose">
+          <div class="page-heading">
+            <div><p class="eyebrow">WRITE A MESSAGE</p><h1>Compose</h1><p class="page-subtitle">Prepare your email, then add it to the server queue.</p></div>
+            <span class="draft-badge"><span class="status-dot status-dot-neutral"></span> Draft stays in this tab</span>
+          </div>
+          <div class="compose-layout">
+            <form id="compose" class="panel compose-panel">
+              <div class="compose-topline"><span class="compose-label">NEW MESSAGE</span><span id="composeFromBadge" class="from-badge">From · Gmail not connected</span></div>
+              <label class="field-row"><span>From</span><select id="composeFrom" name="account" required aria-label="Gmail sender"><option value="">Connect a Gmail account first</option></select></label>
+              <label class="field-row"><span>To</span><input name="recipient" type="email" autocomplete="email" placeholder="name@example.com" required></label>
+              <label class="field-row"><span>Subject</span><input name="subject" maxlength="250" placeholder="Add a subject" required></label>
+              <label class="message-field"><span class="sr-only">Message</span><textarea name="body" maxlength="100000" placeholder="Write your message…" required></textarea></label>
+              <label class="field-row schedule-row"><span>Send</span><div class="schedule-fields"><select id="sendMode" name="sendMode"><option value="now">As soon as sending is enabled</option><option value="schedule">Schedule for later</option></select><input name="due" id="scheduleDue" type="datetime-local" hidden aria-label="Scheduled send time"></div></label>
+              <div class="compose-actions"><span id="composeHint" class="form-hint">Your message is encrypted before it is saved on the server.</span><button id="queueButton" class="button button-primary" type="submit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 10 14-7-4.5 14-2.5-5-7-2ZM10 12l7-9"/></svg> Add to queue</button></div>
+            </form>
+            <aside class="compose-aside">
+              <article class="panel tip-panel"><p class="eyebrow">BEFORE YOU SEND</p><h3>A quick review helps.</h3><ul><li>Check the recipient and subject.</li><li>Sending starts paused on your server.</li><li>Once Gmail accepts a message, it cannot be recalled.</li></ul></article>
+              <article class="panel tip-panel template-tip"><p class="eyebrow">SAVE TIME</p><h3>Use a template</h3><p>Start from a saved message and personalize it before adding it to the queue.</p><button type="button" class="text-button" data-go="templates">Browse templates <span aria-hidden="true">→</span></button></article>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-templates" data-title="Templates">
+          <div class="page-heading"><div><p class="eyebrow">REUSABLE MESSAGES</p><h1>Templates</h1><p class="page-subtitle">Keep your common messages close at hand.</p></div></div>
+          <div class="templates-layout">
+            <form id="template" class="panel template-form">
+              <p class="eyebrow">NEW TEMPLATE</p><h2>Create a template</h2>
+              <label>Template name<input name="name" maxlength="100" placeholder="e.g. Project update" required></label>
+              <label>Subject<input name="subject" maxlength="250" placeholder="Subject line" required></label>
+              <label>Message<textarea name="body" maxlength="100000" placeholder="Write the reusable message…" required></textarea></label>
+              <button class="button button-primary button-wide" type="submit">Save template <span aria-hidden="true">+</span></button>
+              <p class="form-hint">Templates are encrypted and saved on your Raspberry Pi.</p>
+            </form>
+            <div class="template-results"><div class="list-heading"><div><p class="eyebrow">YOUR LIBRARY</p><h2>Saved templates <span id="templateCount" class="count-chip">0</span></h2></div></div><div id="templates" class="template-list"></div></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-activity" data-title="Queue & activity">
+          <div class="page-heading"><div><p class="eyebrow">SERVER QUEUE</p><h1>Queue & activity</h1><p class="page-subtitle">Review pending messages and recent delivery results.</p></div><button id="refreshActivity" class="button button-secondary" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.2 8A6.5 6.5 0 0 0 4.6 5.7L3 7.3M3 4v3.3h3.3M3.8 12a6.5 6.5 0 0 0 11.6 2.3l1.6-1.6M17 16v-3.3h-3.3"/></svg> Refresh</button></div>
+          <div class="queue-controls panel"><div><span id="queueStateDot" class="status-dot status-dot-wait"></span><strong id="queueState">Checking sending status…</strong><p id="queueStateDetail">Messages wait until you enable sending.</p></div><div class="queue-control-buttons"><button id="pause" class="button button-secondary" type="button">Pause</button><button id="resume" class="button button-primary" type="button">Enable sending</button></div></div>
+          <div class="panel queue-panel"><div class="table-heading"><div><p class="eyebrow">YOUR MESSAGES</p><h2>Queue and recent history</h2></div><span class="privacy-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.5c0 3.1-2.1 5.4-5 6.7-2.9-1.3-5-3.6-5-6.7V4l5-2.2Z"/></svg> Stored on your Pi</span></div><div id="jobs" class="jobs-list"></div></div>
+        </section>
+
+        <section class="view" id="view-settings" data-title="Settings">
+          <div class="page-heading"><div><p class="eyebrow">PREFERENCES & SECURITY</p><h1>Settings</h1><p class="page-subtitle">Review your account and the way MailForge connects.</p></div></div>
+          <div class="settings-grid">
+            <article class="panel settings-card"><p class="eyebrow">SIGNED-IN USER</p><h2>MailForge access</h2><div class="settings-value"><span class="settings-avatar" id="settingsAvatar">M</span><span><strong id="settingsName">—</strong><small id="settingsEmail">—</small></span></div><p class="settings-note">This Google sign-in controls access to your MailForge server. The server checks your Firebase identity on every API request.</p><button id="settingsLogout" class="button button-secondary" type="button">Sign out</button></article>
+            <article class="panel settings-card"><p class="eyebrow">EMAIL PROVIDER</p><h2>Gmail API</h2><div class="settings-line"><span>Account</span><strong id="settingsGmail">Not connected</strong></div><div class="settings-line"><span>Permission</span><strong>Send email</strong></div><div class="settings-line"><span>Credential storage</span><strong>Encrypted on Pi</strong></div><button class="button button-secondary" type="button" data-connect-gmail>Manage Gmail connection</button><button id="settingsDisconnect" class="text-button danger-text" type="button" hidden>Disconnect Gmail</button></article>
+            <article class="panel settings-card"><p class="eyebrow">RASPBERRY PI 5</p><h2>Backend status</h2><div class="settings-line"><span>Signed discovery</span><strong id="settingsDiscovery">Checking</strong></div><div class="settings-line"><span>API status</span><strong id="settingsApi">Checking</strong></div><p class="settings-note">MailForge verifies the signed server address before sending data. Your Pi handles Gmail OAuth and queued delivery.</p><button id="settingsRefresh" class="button button-secondary" type="button">Refresh connection</button></article>
+            <article class="panel settings-card"><p class="eyebrow">DATA & PRIVACY</p><h2>Stored on your Pi</h2><div class="settings-line"><span>Message content</span><strong>Encrypted</strong></div><div class="settings-line"><span>Templates</span><strong>Encrypted</strong></div><div class="settings-line"><span>Queue and history</span><strong>SQLite</strong></div><p class="settings-note">Email subjects, bodies, templates and Gmail refresh tokens are encrypted with your server key. Keep an encrypted backup of the key and database.</p></article>
+          </div>
+        </section>
+
+        <footer class="app-footer"><span>MailForge</span><span>Private workspace · Raspberry Pi 5</span></footer>
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
