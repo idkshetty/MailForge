@@ -15,6 +15,7 @@ const $ = id => document.getElementById(id);
 const views = ['overview', 'compose', 'templates', 'activity', 'settings'];
 
 let discovery = null;
+let discoveryReadError = null;
 let unsubscribeDiscovery = null;
 let authGeneration = 0;
 let serverState = null;
@@ -102,6 +103,7 @@ async function verifyDiscovery(record) {
 }
 
 async function api(path, method = 'GET', body) {
+  if (discoveryReadError) throw discoveryReadError;
   const origin = await verifyDiscovery(discovery);
   const user = auth.currentUser;
   if (!user) throw new Error('Sign in to MailForge first.');
@@ -638,6 +640,7 @@ onAuthStateChanged(auth, user => {
   const generation = authGeneration;
   if (unsubscribeDiscovery) unsubscribeDiscovery();
   discovery = null;
+  discoveryReadError = null;
   serverState = null;
   $('authGate').hidden = Boolean(user);
   $('appShell').hidden = !user;
@@ -665,14 +668,23 @@ onAuthStateChanged(auth, user => {
   setText('settingsApi', 'Checking');
   unsubscribeDiscovery = onValue(ref(db, 'mailforge/discovery'), snapshot => {
     if (generation !== authGeneration) return;
+    discoveryReadError = null;
     discovery = snapshot.val();
     refreshFromDiscovery(generation);
-  }, () => {
+  }, error => {
     if (generation !== authGeneration) return;
-    setServerStatus('offline', 'Discovery unavailable', 'Check Firebase access and the Pi discovery service');
+    const denied = String(error.code).toLowerCase().includes('permission_denied');
+    discoveryReadError = new Error(denied
+      ? 'Firebase has not authorized this Google account to read the Pi status. Check the owner access entry, then reload.'
+      : 'Could not read the Pi status from Firebase. Check your connection and reload.');
+    discovery = null;
+    serverState = null;
+    setServerStatus('offline', denied ? 'Discovery access denied' : 'Discovery unavailable', discoveryReadError.message);
     setText('settingsApi', 'Unavailable');
     $('settingsApi').style.color = 'var(--red)';
     renderAccounts([]);
+    renderJobs([]);
+    renderTemplates([]);
     setQueueControls(undefined);
   });
 });

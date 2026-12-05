@@ -36,6 +36,9 @@ keys or the mail database. The backend continues running on the Raspberry Pi.
 ## Firebase and Gmail settings
 
 - Firebase Authentication → Settings → Authorized domains: add `idkshetty.github.io`.
+- Firebase Realtime Database: set `mailforge/authorized_users/YOUR_FIREBASE_UID`
+  to boolean `true` for the owner account. Google sign-in alone does not grant
+  discovery access. Reload the site after changing this entry.
 - Google OAuth web client → Authorized redirect URIs: add exactly
   `https://idkshetty.github.io/MailForge/`, including the trailing slash.
 - On the Pi, `MF_FRONTEND_URL` must match that complete URL.
