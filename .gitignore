@@ -1,0 +1,22 @@
+# Private Raspberry Pi configuration and stored mail
+.env
+.env.*
+!.env.example
+secrets/
+data/
+*service-account*.json*
+firebase.json
+*_private.pem
+master_key
+*.sqlite
+*.sqlite3
+*.db
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+
+# Local development and generated Pages artifact
+.venv/
+__pycache__/
+node_modules/
+_site/

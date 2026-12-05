@@ -1,0 +1,62 @@
+name: Deploy MailForge to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: Prepare the static frontend
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The full Pi project uses frontend/; the frontend-only repo uses its root.
+          site_source="."
+          if [[ -f frontend/index.html ]]; then
+            site_source="frontend"
+          fi
+
+          mkdir -p _site
+          for file in index.html app.js oauth-bridge.js styles.css discovery_public.pem; do
+            if [[ ! -s "$site_source/$file" ]]; then
+              echo "::error::Missing $site_source/$file. Copy discovery_public.pem from the Pi if needed."
+              exit 1
+            fi
+            cp "$site_source/$file" "_site/$file"
+          done
+          openssl pkey -pubin -in _site/discovery_public.pem -noout
+          touch _site/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the frontend
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+          retention-days: 1
+
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
