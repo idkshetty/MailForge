@@ -301,6 +301,7 @@ function renderJobs(jobs = []) {
     status.append(dot, statusText);
     const action = document.createElement('span');
     action.className = 'job-action';
+    let errorDetail = null;
     if (job.status === 'queued') {
       const cancel = document.createElement('button');
       cancel.type = 'button';
@@ -315,13 +316,25 @@ function renderJobs(jobs = []) {
       }));
       action.append(cancel);
     } else if (job.error) {
-      const title = document.createElement('span');
-      title.title = job.error;
-      title.textContent = 'Details';
-      title.className = 'job-date';
-      action.append(title);
+      const detailsButton = document.createElement('button');
+      detailsButton.type = 'button';
+      detailsButton.textContent = 'Details';
+      detailsButton.setAttribute('aria-expanded', 'false');
+      errorDetail = document.createElement('p');
+      errorDetail.id = 'job-error-' + job.id;
+      errorDetail.className = 'job-error-detail';
+      errorDetail.hidden = true;
+      errorDetail.textContent = job.error;
+      detailsButton.setAttribute('aria-controls', errorDetail.id);
+      detailsButton.addEventListener('click', () => {
+        errorDetail.hidden = !errorDetail.hidden;
+        detailsButton.setAttribute('aria-expanded', String(!errorDetail.hidden));
+        detailsButton.textContent = errorDetail.hidden ? 'Details' : 'Hide details';
+      });
+      action.append(detailsButton);
     }
     row.append(recipient, subject, date, status, action);
+    if (errorDetail) row.append(errorDetail);
     list.append(row);
   }
   const queued = jobs.filter(job => job.status === 'queued').length;

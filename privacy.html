@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101410">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="How MailForge accesses, uses, stores and shares Google account data and customer email information.">
+  <link rel="canonical" href="https://idkshetty.github.io/MailForge/privacy.html">
+  <link rel="stylesheet" href="./public.css">
+  <title>Privacy Policy · MailForge</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+    <a class="brand" href="./about.html"><span class="brand-mark" aria-hidden="true">M</span>MailForge</a>
+    <nav aria-label="Main navigation"><a href="./about.html">About</a>
+          <a href="./privacy.html" aria-current="page">Privacy</a>
+          <a href="./terms.html">Terms</a>
+          <a href="./support.html">Support</a></nav>
+    <a class="button small" href="./">Open workspace <span aria-hidden="true">↗</span></a>
+  </header>
+  <main id="main" class="wrap">
+    <header class="page-heading"><p class="eyebrow">YOUR DATA</p><h1>Privacy Policy</h1><p class="lead">How MailForge handles Google account access and the customer messages it sends.</p><p class="fine">Effective and last updated: 6 December 2026</p></header>
+    <div class="document-layout"><nav class="toc" aria-label="On this page"><a href="#operator">Operator &amp; purpose</a><a href="#data">Data we handle</a><a href="#google">Google API use</a><a href="#storage">Storage &amp; sharing</a><a href="#retention">Retention</a><a href="#controls">Your controls</a><a href="#contact">Contact</a></nav>
+    <article class="prose">
+      <section id="operator"><h2>1. Operator and purpose</h2><p>MailForge is operated by Vishnu Shetty. Contact <a href="mailto:work.vishnushetty@gmail.com">work.vishnushetty@gmail.com</a> for privacy questions. It is a private sending tool for website order confirmations, order updates and customer correspondence, including emails for hehe.cafe. This policy covers MailForge, not all shopping or payment activity on the storefront.</p><p>The authorized operator connects their own Gmail account. Customers receiving a message do not grant MailForge access to their Google accounts.</p></section>
+      <section id="data"><h2>2. Data we handle</h2><ul>
+        <li><strong>Operator identity:</strong> Google sign-in through Firebase supplies account identity, name, email address, profile image if available, and a Firebase user ID. These identify the user and control workspace access.</li>
+        <li><strong>Gmail authorization:</strong> a connected sender address, OAuth access and refresh tokens, and temporary authorization state. These authorize sending; MailForge does not ask for a Google password.</li>
+        <li><strong>Customer correspondence:</strong> sender and recipient addresses, subjects, message bodies, saved templates, and order details included by the operator or an authorized website integration. These may include a name, order reference, purchased items, totals or fulfilment updates.</li>
+        <li><strong>Delivery and operational records:</strong> scheduled times, queue status, error details, Gmail message identifiers, audit events and service logs used to operate and troubleshoot sending.</li>
+        <li><strong>Browser and network information:</strong> Firebase sign-in session storage and information such as IP addresses and request metadata processed by the hosting, authentication and network providers.</li>
+      </ul><p>Unsubmitted drafts remain in the browser tab. Messages enter server storage when submitted to the queue; templates are stored when saved.</p></section>
+      <section id="google"><h2>3. Google permissions and Limited Use</h2><p>Google sign-in uses basic identity information. The separate Gmail connection requests <code>openid</code>, <code>email</code> and <code>https://www.googleapis.com/auth/gmail.send</code>. These identify the connected sender and send the messages the operator authorizes. MailForge does not request Gmail inbox-reading or message-deletion scopes.</p>
+      <p>Our handling and transfer of information obtained from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including Limited Use requirements.</p>
+      <p>Google data is used for the visible email features described here. It is not sold, used for advertising or credit decisions, or used to train general-purpose AI models. Transfers are limited to delivering these features with authorization, security needs, legal obligations, or an operator business transfer with prior explicit consent. Support personnel may access Google data only with your specific permission, for necessary security investigations, or as required by law.</p></section>
+      <section id="storage"><h2>4. Storage, safeguards and service providers</h2><p>The operator's Raspberry Pi stores the mail queue, connected Gmail credentials and templates. Refresh tokens, email subjects and bodies, and template subjects and bodies are encrypted at rest with AES-256-GCM. Sender and recipient addresses, template names, timestamps, delivery status and audit metadata are not encrypted at the application level. The server administrator controls the database and encryption keys.</p>
+      <ul><li><strong>Google and Gmail</strong> handle account authorization and delivery. Email contents are sent to Gmail and to the intended recipients and their mail providers.</li>
+      <li><strong>Firebase</strong> handles sign-in, the authorized operator entry and the signed server-address heartbeat. MailForge does not store email message content in its Firebase discovery database.</li>
+      <li><strong>ngrok</strong> carries API requests to the Pi and terminates public HTTPS. It processes traffic passing through that connection.</li>
+      <li><strong>GitHub Pages</strong> hosts the frontend and these public pages and processes requests for them. The OAuth return URL briefly contains a short-lived authorization code; the frontend removes it from the displayed address and submits it to the Pi for exchange.</li></ul>
+      <p>The storefront may retain its own order and email-outbox records under its privacy policy. Provider services have their own privacy and retention terms. MailForge has no advertising or analytics trackers of its own; Firebase uses browser storage to keep the operator signed in. Public information pages do not load Firebase or the workspace scripts.</p></section>
+      <section id="retention"><h2>5. Retention and deletion</h2><p>Gmail credentials remain in the active database until disconnected or removed by the operator. Disconnecting deletes the saved sender credential and cancels pending messages for that account, but does not erase previous messages, queue history or templates.</p><p>Message records, templates and operational history have no automatic time-based deletion in this deployment. They remain until removed by the operator. Temporary OAuth state expires after ten minutes and is removed when consumed or during subsequent cleanup. Infrastructure logs and any operator-maintained backups have separate retention; deletion requests must also account for those copies.</p><p>For deletion of MailForge-held customer information, message history, templates or account records, email <a href="mailto:work.vishnushetty@gmail.com?subject=MailForge%20data%20deletion%20request">work.vishnushetty@gmail.com</a>. State which email address or order reference the request concerns. We may verify your identity and explain any retention required for legal or security reasons. We cannot recall delivered email or delete copies held by recipients, and disconnecting MailForge does not delete Gmail's Sent folder.</p></section>
+      <section id="controls"><h2>6. Access controls and your choices</h2><ol><li>Use <strong>Pause</strong> in Queue &amp; activity to stop new sends from the queue. A message already being sent may still finish.</li><li>Use <strong>Disconnect Gmail</strong> in Settings to remove the local credential. MailForge also attempts to revoke the Google authorization.</li><li>Review or revoke access directly in <a href="https://myaccount.google.com/connections">Google Account connections</a>, especially if MailForge reports that revocation could not be confirmed.</li><li>Delete saved templates from Templates. Cancelling a queued message prevents a pending send; it does not erase its stored record.</li><li>Contact the operator to request access, correction or deletion of personal information held in MailForge.</li></ol></section>
+      <section id="contact"><h2>7. Contact and policy updates</h2><p>MailForge is not directed at children. Please avoid including payment-card details, passwords or other unnecessary sensitive information in messages or support requests.</p><p>Material changes to data handling will be described in an updated policy and communicated before new uses of Google data, with additional consent where required. For questions or requests, contact Vishnu Shetty at <a href="mailto:work.vishnushetty@gmail.com">work.vishnushetty@gmail.com</a>.</p></section>
+    </article></div>
+
+  </main>
+  <footer class="site-footer wrap">
+    <div><a class="brand" href="./about.html">MailForge</a><p>Operated by Vishnu Shetty.</p><a href="mailto:work.vishnushetty@gmail.com">work.vishnushetty@gmail.com</a></div>
+    <nav aria-label="Footer navigation"><a href="./about.html">About</a>
+          <a href="./privacy.html" aria-current="page">Privacy</a>
+          <a href="./terms.html">Terms</a>
+          <a href="./support.html">Support</a></nav>
+    <p class="fine">© 2026 Vishnu Shetty<br>Independent software using the Gmail API.</p>
+  </footer>
+</body>
+</html>

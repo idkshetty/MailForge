@@ -23,6 +23,8 @@ The workflow copies only these public files into its Pages artifact:
 - `oauth-bridge.js`
 - `styles.css`
 - `discovery_public.pem`
+- `about.html`, `privacy.html`, `terms.html`, `support.html`
+- `public.css`
 
 It also creates a `.nojekyll` marker. Source files can be at the repository root
 (frontend-only checkout) or in `frontend/` (full Raspberry Pi project).
@@ -59,7 +61,7 @@ From the frontend-only Git checkout, run:
 
 ```powershell
 git status
-git add index.html app.js oauth-bridge.js styles.css discovery_public.pem .nojekyll .github/workflows/pages.yml .gitignore DEPLOYMENT.md
+git add index.html app.js oauth-bridge.js styles.css discovery_public.pem about.html privacy.html terms.html support.html public.css .nojekyll .github/workflows/pages.yml .gitignore DEPLOYMENT.md GOOGLE-VERIFICATION.md
 git diff --cached --stat
 git commit -m "Update MailForge frontend"
 git push origin main
@@ -76,3 +78,7 @@ If configuring Pages fails, check that the Source setting is **GitHub Actions**.
 After publishing, sign in with your authorized Google account, connect Gmail,
 and queue one message to yourself. Enable sending and check its status and
 your Gmail Sent folder.
+
+Public policy pages are available without signing in. See
+[GOOGLE-VERIFICATION.md](GOOGLE-VERIFICATION.md) for the exact homepage, privacy,
+terms and support URLs to enter in Google Auth Platform.
