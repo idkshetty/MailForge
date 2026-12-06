@@ -1,6 +1,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+import { createOperations } from './operations.js';
 
 const firebaseApp = initializeApp({
   apiKey: 'AIzaSyAFq_xEz1-jNlpxuOBVwAYTpJFNsaSBviI',
@@ -12,7 +13,7 @@ const firebaseApp = initializeApp({
 const auth = getAuth(firebaseApp);
 const db = getDatabase(firebaseApp);
 const $ = id => document.getElementById(id);
-const views = ['overview', 'compose', 'templates', 'activity', 'settings'];
+const views = ['overview', 'compose', 'templates', 'activity', 'storefront', 'system', 'settings'];
 
 let discovery = null;
 let discoveryReadError = null;
@@ -24,6 +25,7 @@ let toastTimer = 0;
 let pendingOAuthCallback = window.__mailForgeOAuthCallback || null;
 let oauthCallbackInFlight = false;
 let composeJobId = crypto.randomUUID();
+const operations = createOperations({api,toast,discovery:()=>discovery,isSignedIn:()=>Boolean(auth.currentUser)});
 delete window.__mailForgeOAuthCallback;
 
 function setText(id, value) {
@@ -111,6 +113,7 @@ async function api(path, method = 'GET', body) {
   const response = await fetch(origin + '/api/' + path, {
     method,
     redirect: 'error',
+    signal: AbortSignal.timeout(20000),
     headers: {
       Authorization: 'Bearer ' + token,
       'Content-Type': 'application/json',
@@ -137,6 +140,7 @@ async function api(path, method = 'GET', body) {
 }
 
 function setServerStatus(kind, label, detail) {
+  if (kind === 'offline') operations.unavailable(detail);
   const dot = $('serverDot');
   dot.className = 'status-dot ' + (kind === 'online' ? '' : kind === 'offline' ? 'status-dot-bad' : 'status-dot-wait');
   setText('serverLabel', label);
@@ -155,7 +159,7 @@ function setQueueControls(paused) {
     return;
   }
   setText('queueState', paused ? 'Sending is paused' : 'Sending is enabled');
-  setText('queueStateDetail', paused ? 'Queued messages will wait until you enable sending.' : 'The Pi checks the queue and sends due messages through the connected Gmail API.');
+  setText('queueStateDetail', paused ? 'Automatic sends are paused. Individually released storefront messages can still send.' : 'The Pi sends due queued messages. Storefront emails held for review stay held.');
   $('queueStateDot').className = 'status-dot ' + (paused ? 'status-dot-wait' : '');
   $('resume').disabled = !paused;
   $('pause').disabled = paused;
@@ -169,6 +173,7 @@ function safeDate(seconds) {
 
 function statusName(status) {
   const names = {
+    held: 'Awaiting review',
     queued: 'Queued',
     sending: 'Sending',
     sent: 'Accepted by Gmail',
@@ -302,7 +307,7 @@ function renderJobs(jobs = []) {
     const action = document.createElement('span');
     action.className = 'job-action';
     let errorDetail = null;
-    if (job.status === 'queued') {
+    if (job.status === 'queued' || job.status === 'held') {
       const cancel = document.createElement('button');
       cancel.type = 'button';
       cancel.textContent = 'Cancel';
@@ -437,6 +442,12 @@ async function refresh() {
     renderJobs(state.jobs || []);
     renderTemplates(state.templates || []);
     setQueueControls(Boolean(state.paused));
+    if (state.counts) {
+      setText('overviewSent', state.counts.sent || 0);
+      setText('overviewSentFoot', 'Accepted by Gmail · all retained history');
+      setText('overviewQueued', (state.counts.queued || 0) + (state.counts.held || 0));
+    }
+    operations.refresh();
     return state;
   } catch (error) {
     if (!userId || generation !== authGeneration || auth.currentUser?.uid !== userId) return null;
@@ -530,6 +541,7 @@ async function run(action) {
 function navigate(name) {
   if (!views.includes(name)) return;
   activeView = name;
+  operations.setView(name);
   document.querySelectorAll('.view').forEach(view => view.classList.toggle('is-visible', view.id === 'view-' + name));
   document.querySelectorAll('.nav-item[data-view]').forEach(button => {
     const active = button.dataset.view === name;
@@ -649,6 +661,7 @@ $('template').addEventListener('submit', event => {
 });
 
 onAuthStateChanged(auth, user => {
+  operations.clear();
   authGeneration += 1;
   const generation = authGeneration;
   if (unsubscribeDiscovery) unsubscribeDiscovery();

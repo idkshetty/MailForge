@@ -60,6 +60,8 @@
             Queue & activity
             <span id="queuedBadge" class="nav-count" hidden>0</span>
           </button>
+          <button class="nav-item" type="button" data-view="storefront"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h14v9H3zM2 8l2-5h12l2 5M7 17v-6h6v6"/></svg>Storefront mail</button>
+          <button class="nav-item" type="button" data-view="system"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2"/><path d="M8 1v4M12 1v4M8 15v4M12 15v4M1 8h4M1 12h4M15 8h4M15 12h4"/></svg>Pi system</button>
         </nav>
 
         <div class="sidebar-spacer"></div>
@@ -181,6 +183,36 @@
           <div class="panel queue-panel"><div class="table-heading"><div><p class="eyebrow">YOUR MESSAGES</p><h2>Queue and recent history</h2></div><span class="privacy-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.5c0 3.1-2.1 5.4-5 6.7-2.9-1.3-5-3.6-5-6.7V4l5-2.2Z"/></svg> Stored on your Pi</span></div><div id="jobs" class="jobs-list"></div></div>
         </section>
 
+        <section class="view operations" id="view-system" data-title="Pi system">
+          <div class="page-heading"><div><p class="eyebrow">YOUR RASPBERRY PI</p><h1>Pi system</h1><p class="page-subtitle">Live host readings, available sensors, and connection health.</p></div><button id="systemRefresh" class="button button-secondary" type="button">Refresh readings</button></div>
+          <div id="systemNotice" class="ops-notice" role="status">Open this tab to load the Pi's readings.</div>
+          <div id="systemMetrics" class="metric-grid"></div>
+          <div class="ops-grid">
+            <article class="panel ops-panel"><div class="panel-heading"><div><p class="eyebrow">PROCESSOR</p><h2>CPU & recent usage</h2></div><span id="cpuClock" class="muted"></span></div><div id="cpuCores" class="core-grid"></div><div id="cpuHistory" class="mini-chart"></div><p class="ops-note">Recent samples while this tab is open · CPU and memory use.</p></article>
+            <article class="panel ops-panel"><div class="panel-heading"><div><p class="eyebrow">THERMAL & POWER</p><h2>Temperatures & cooling</h2></div></div><div id="systemSensors"></div><p id="systemThrottle" class="ops-note"></p><p class="ops-note">Only sensors exposed by your hardware are shown. Some readings describe the same chip. Storage temperatures appear when the drive exposes them through Linux.</p></article>
+            <article class="panel ops-panel"><div class="panel-heading"><div><p class="eyebrow">DISKS & MEMORY</p><h2>Storage breakdown</h2></div></div><div id="systemDisks"></div><div id="systemMemory"></div></article>
+            <article class="panel ops-panel"><div class="panel-heading"><div><p class="eyebrow">UPTIME & SOFTWARE</p><h2>Host and MailForge</h2></div></div><div id="systemIdentity"></div></article>
+            <article class="panel ops-panel"><div class="panel-heading"><div><p class="eyebrow">CONNECTION</p><h2>Current addresses</h2></div></div><div id="systemConnection"></div><div id="systemNetwork"></div></article>
+            <article class="panel ops-panel"><div class="panel-heading"><div><p class="eyebrow">BACKGROUND SERVICES</p><h2>Discovery & tunnel</h2></div></div><div id="systemServices"></div><p class="ops-note">Host monitor snapshots refresh about every 5 seconds. Dashboard refreshes every 10 seconds while visible.</p></article>
+          </div>
+        </section>
+
+        <section class="view operations" id="view-storefront" data-title="Storefront mail">
+          <div class="page-heading"><div><p class="eyebrow">HEHE.CAFE → MAILFORGE → GMAIL</p><h1>Storefront mail</h1><p class="page-subtitle">Review order emails, follow the backlog, and control each send.</p></div><div class="ops-actions"><button id="shopSync" class="button button-primary" type="button">Fetch from shop</button><button id="shopRefresh" class="button button-secondary" type="button">Refresh</button></div></div>
+          <div id="shopNotice" class="ops-notice" role="status">Open this tab to check the storefront connection.</div>
+          <div id="shopMetrics" class="metric-grid"></div>
+          <div class="ops-grid">
+            <article class="panel ops-panel"><div class="panel-heading"><div><p class="eyebrow">BRIDGE HEALTH</p><h2>Storefront connection</h2></div><span id="shopConnectionBadge" class="state-tag">Not checked</span></div><div id="shopConnection"></div></article>
+            <article class="panel ops-panel"><div class="panel-heading"><div><p class="eyebrow">SENDING CONTROLS</p><h2>Review or automate</h2></div></div><div id="shopSending"></div><div class="ops-actions"><button id="shopMode" class="button button-secondary" type="button" disabled>Change mode</button><button id="shopPause" class="button button-secondary" type="button" disabled>Pause all automatic sending</button></div><p class="ops-note">Review mode holds new storefront emails. “Send this email” releases only your selected message, even when automatic sending is paused. Mode changes apply to future imports.</p></article>
+          </div>
+          <article class="panel ops-panel mail-table-panel"><div class="panel-heading"><div><p class="eyebrow">PI QUEUE & HISTORY</p><h2>Storefront messages</h2></div><span id="shopResultCount" class="muted"></span></div>
+            <form id="shopFilters" class="ops-filters"><label>Status<select id="shopStatus"><option value="">All messages</option value="held">Awaiting review</option><option value="queued">Queued</option><option value="sending">Sending</option><option value="sent">Accepted by Gmail</option><option value="failed">Failed</option><option value="uncertain">Uncertain</option><option value="cancelled">Cancelled</option></select></label><label class="ops-search">Find a message<input id="shopSearch" placeholder="Recipient email or order reference" maxlength="128"></label><button class="button button-secondary" type="submit">Filter</button></form>
+            <div id="shopMessages" class="shop-message-list"></div><div class="ops-pagination"><button id="shopPrevious" class="button button-secondary" type="button" disabled>Previous</button><span id="shopPage" class="muted"></span><button id="shopNext" class="button button-secondary" type="button" disabled>Next</button></div>
+          </article>
+          <article class="panel ops-panel mail-table-panel"><div class="panel-heading"><div><p class="eyebrow">STILL AT THE STOREFRONT</p><h2>Waiting to reach the Pi</h2></div><button id="shopBacklogRefresh" class="text-button" type="button">Refresh backlog</button></div><p id="shopBacklogSummary" class="ops-note">The shop keeps events here when the Pi is offline, a sender is missing, or capacity is full.</p><div id="shopBacklog"></div><div class="ops-pagination"><button id="remotePrevious" class="button button-secondary" type="button" disabled>Previous</button><span id="remotePage" class="muted"></span><button id="remoteNext" class="button button-secondary" type="button" disabled>Next</button></div></article>
+          <p class="ops-note">“Accepted by Gmail” confirms API acceptance. Inbox placement and opens are not tracked. Counts cover retained records and do not reset on restart.</p>
+        </section>
+
         <section class="view" id="view-settings" data-title="Settings">
           <div class="page-heading"><div><p class="eyebrow">PREFERENCES & SECURITY</p><h1>Settings</h1><p class="page-subtitle">Review your account and the way MailForge connects.</p></div></div>
           <div class="settings-grid">
@@ -194,6 +226,7 @@
         <footer class="app-footer"><span>MailForge</span><nav class="legal-nav" aria-label="About and policies"><a href="./about.html">About</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms</a><a href="./support.html">Support</a></nav><span>Private workspace · Raspberry Pi 5</span></footer>
       </main>
     </div>
+    <dialog id="mailReview" class="mail-review"><div class="review-heading"><div><p class="eyebrow">REVIEW EMAIL</p><h2 id="reviewSubject">Message</h2></div><button id="reviewClose" class="button button-secondary" type="button">Close</button></div><div id="reviewMetadata"></div><div id="reviewError" class="ops-notice" hidden></div><div class="ops-actions"><button id="reviewHtmlTab" class="button button-secondary" type="button">Email preview</button><button id="reviewTextTab" class="button button-secondary" type="button">Plain text</button></div><iframe id="reviewHtml" sandbox="" referrerpolicy="no-referrer" title="Email preview"></iframe><pre id="reviewText" hidden></pre><p class="ops-note">Preview blocks scripts, forms, external images, and outbound requests.</p><div id="reviewActions" class="ops-actions"></div></dialog>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script type="module" src="./app.js"></script>
   </body>

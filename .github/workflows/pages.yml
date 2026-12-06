@@ -38,7 +38,7 @@ jobs:
           fi
 
           mkdir -p _site
-          for file in index.html app.js oauth-bridge.js styles.css discovery_public.pem about.html privacy.html terms.html support.html public.css; do
+          for file in index.html app.js operations.js oauth-bridge.js styles.css discovery_public.pem about.html privacy.html terms.html support.html public.css; do
             if [[ ! -s "$site_source/$file" ]]; then
               echo "::error::Missing $site_source/$file. Copy discovery_public.pem from the Pi if needed."
               exit 1
