@@ -445,7 +445,9 @@ async function refresh() {
     if (state.counts) {
       setText('overviewSent', state.counts.sent || 0);
       setText('overviewSentFoot', 'Accepted by Gmail · all retained history');
-      setText('overviewQueued', (state.counts.queued || 0) + (state.counts.held || 0));
+      setText('overviewQueued', state.counts.queued || 0);
+      setText('queuedBadge', state.counts.queued || 0);
+      $('queuedBadge').hidden = !state.counts.queued;
     }
     operations.refresh();
     return state;
